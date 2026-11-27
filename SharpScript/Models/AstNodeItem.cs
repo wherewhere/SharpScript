@@ -23,7 +23,7 @@ namespace SharpScript.Models
         {
             public override AstItemBase? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
             {
-                JsonElement element = JsonDocument.ParseValue(ref reader).RootElement;
+                JsonElement element = JsonElement.ParseValue(ref reader);
                 if (element.TryGetProperty("type", out JsonElement typeElement) && typeElement.ValueKind == JsonValueKind.String)
                 {
                     switch (typeElement.GetString())

@@ -913,8 +913,8 @@
         }
         const hash = '#' + new URLSearchParams(settings).toString();
         if (location.hash !== hash) {
-            location.hash = hash;
             hasHash.value = hashChanged = true;
+            location.hash = hash;
         }
     }
 

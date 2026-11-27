@@ -34,7 +34,7 @@ namespace SharpScript.Common
             DocumentCompiler compiler = new();
             options.Dll = !isConsole;
             (ImmutableArray<ILDiagnostic> diagnostics, CompilationResult? result) = compiler.Compile(
-                code.AsSourceTest("Program.il"),
+                code.AsSourceText("Program.il"),
                 path => new SourceText(string.Empty, path),
                 _ => [],
                 options);
@@ -58,7 +58,7 @@ namespace SharpScript.Common
             DocumentCompiler compiler = new();
             options.Dll = !isConsole;
             (ImmutableArray<ILDiagnostic> diagnostics, CompilationResult? builder) = compiler.Compile(
-                code.AsSourceTest("Program.il"),
+                code.AsSourceText("Program.il"),
                 path => new SourceText(string.Empty, path),
                 _ => [],
                 options);
@@ -69,6 +69,6 @@ namespace SharpScript.Common
 
     file static class Extensions
     {
-        public static SourceText AsSourceTest(this RoslynSourceText sourceText, string path) => new(sourceText.ToString(), path);
+        public static SourceText AsSourceText(this RoslynSourceText sourceText, string path) => new(sourceText.ToString(), path);
     }
 }

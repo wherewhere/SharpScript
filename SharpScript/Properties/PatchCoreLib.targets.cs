@@ -3,10 +3,7 @@
 // https://github.com/jjonescz/DotNetLab/blob/main/eng/patch-corelib.cs
 // Used by `PatchCoreLib.targets`.
 
-using System;
-using System.IO;
 using System.Reflection.Metadata;
-using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 
 if (args.Length != 2)
