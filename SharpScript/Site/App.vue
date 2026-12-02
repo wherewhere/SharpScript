@@ -501,7 +501,7 @@
         }
         catch (e) {
             console.warn(e);
-            return new Promise<ReturnType<(typeof dotnet & object)["getDiagnosticsAsync"]>>(() => {});
+            return new Promise<ReturnType<(typeof dotnet & object)["getDiagnosticsAsync"]>>(() => { });
         }
     }
 
@@ -842,35 +842,28 @@
         const hash = location.hash.substring(1);
         if (hasHash.value = !!hash) {
             const params = new URLSearchParams(hash);
-            if (params.has("language")) {
-                language.value = params.get("language")!;
-            }
-            if (params.has("version")) {
-                inputLanguage.value = params.get("version")!;
-            }
-            if (params.has("output")) {
-                output.value = params.get("output")! as typeof output.value;
-            }
-            if (output.value === "CSharp") {
-                if (params.has("csversion")) {
-                    outputLanguage.value = params.get("csversion")!;
-                }
-            }
-            if (params.has("script")) {
-                isScript.value = params.get("script") !== "false";
-            }
-            if (params.has("code")) {
-                code.value = decompressFromEncodedURIComponent(params.get("code")!);
-            }
-            if (params.has("noreferrer")) {
-                noreferrer = params.get("noreferrer") !== "false";;
-            }
-            if (params.has("init")) {
-                init = params.get("init") !== "false";
-            }
-            if (params.has("noworker")) {
-                return params.get("noworker") !== "false";
-            }
+            language.value = params.get("language") || "CSharp";
+            inputLanguage.value = params.get("version")
+                || (language.value === "VisualBasic" ? "Latest" : "Preview");
+            output.value = params.get("output") || "Run";
+            outputLanguage.value = params.get("csversion") || "CSharp1";
+            isScript.value = params.has("script") && params.get("script") !== "false";
+            code.value = params.has("code")
+                ? decompressFromEncodedURIComponent(params.get("code") || '')
+                : getDefaultCode(language.value);
+            noreferrer = params.has("noreferrer") && params.get("noreferrer") !== "false";
+            init = params.has("init") && params.get("init") !== "false";
+            return params.has("noworker") && params.get("noworker") !== "false";
+        }
+        else {
+            language.value = "CSharp";
+            inputLanguage.value = "Preview";
+            output.value = "Run";
+            outputLanguage.value = "CSharp1";
+            isScript.value = false;
+            code.value = getDefaultCode(language.value);
+            noreferrer = init = false;
+            return false;
         }
     }
 

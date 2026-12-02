@@ -34,32 +34,34 @@
             @include theme.auto-theme {
                 background: theme.themed($combobox-item-background);
 
-                &:not(:disabled):hover {
-                    background: theme.themed($combobox-item-background-pointer-over);
-                }
+                &:not(:disabled) {
+                    &:hover {
+                        background: theme.themed($combobox-item-background-pointer-over);
+                    }
 
-                &:not(:disabled):active {
-                    background: theme.themed($combobox-item-background-pressed);
+                    &:active {
+                        background: theme.themed($combobox-item-background-pressed);
+                    }
+
+                    &:checked {
+                        background: theme.themed($combobox-item-background-selected);
+
+                        &:hover {
+                            background: theme.themed($combobox-item-background-selected-pointer-over);
+                        }
+
+                        &:active {
+                            background: theme.themed($combobox-item-background-selected-pressed);
+                        }
+                    }
                 }
 
                 &:disabled {
                     background: theme.themed($combobox-item-background-disabled);
-                }
 
-                &:not(:disabled):checked {
-                    background: theme.themed($combobox-item-background-selected);
-                }
-
-                &:not(:disabled):checked:hover {
-                    background: theme.themed($combobox-item-background-selected-pointer-over);
-                }
-
-                &:not(:disabled):checked:active {
-                    background: theme.themed($combobox-item-background-selected-pressed);
-                }
-
-                &:disabled:checked {
-                    background: theme.themed($combobox-item-background-selected-disabled);
+                    &:checked {
+                        background: theme.themed($combobox-item-background-selected-disabled);
+                    }
                 }
             }
 

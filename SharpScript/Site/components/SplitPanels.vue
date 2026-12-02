@@ -332,14 +332,16 @@
                 border: 1px solid theme.themed($sizer-base-foreground);
             }
 
-            &:not(:disabled):hover {
-                background: theme.themed($sizer-base-background-pointer-over);
-                border-top: 1px solid theme.themed($button-border-top-pointer-over);
-                border-bottom: 1px solid theme.themed($button-border-bottom-pointer-over);
-            }
+            &:not(:disabled) {
+                &:hover {
+                    background: theme.themed($sizer-base-background-pointer-over);
+                    border-top: 1px solid theme.themed($button-border-top-pointer-over);
+                    border-bottom: 1px solid theme.themed($button-border-bottom-pointer-over);
+                }
 
-            &:not(:disabled):active {
-                background: theme.themed($sizer-base-background-pressed);
+                &:active {
+                    background: theme.themed($sizer-base-background-pressed);
+                }
             }
 
             &:disabled {

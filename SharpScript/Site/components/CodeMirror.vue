@@ -557,14 +557,16 @@
                         color: theme.themed($combobox-item-foreground);
                         background-color: theme.themed($combobox-item-background);
 
-                        &:not(:disabled):hover {
-                            color: theme.themed($combobox-item-foreground-pointer-over);
-                            background: theme.themed($combobox-item-background-pointer-over);
-                        }
+                        &:not(:disabled) {
+                            &:hover {
+                                color: theme.themed($combobox-item-foreground-pointer-over);
+                                background: theme.themed($combobox-item-background-pointer-over);
+                            }
 
-                        &:not(:disabled):active {
-                            color: theme.themed($combobox-item-foreground-pressed);
-                            background: theme.themed($combobox-item-background-pressed);
+                            &:active {
+                                color: theme.themed($combobox-item-foreground-pressed);
+                                background: theme.themed($combobox-item-background-pressed);
+                            }
                         }
 
                         &:disabled {
@@ -572,24 +574,26 @@
                             background: theme.themed($combobox-item-background-disabled);
                         }
 
-                        &[aria-selected]:not(:disabled) {
-                            color: theme.themed($combobox-item-foreground-selected);
-                            background: theme.themed($combobox-item-background-selected);
-                        }
+                        &[aria-selected]{
+                            &:not(:disabled) {
+                                color: theme.themed($combobox-item-foreground-selected);
+                                background: theme.themed($combobox-item-background-selected);
 
-                        &[aria-selected]:not(:disabled):hover {
-                            color: theme.themed($combobox-item-foreground-selected-pointer-over);
-                            background: theme.themed($combobox-item-background-selected-pointer-over);
-                        }
+                                &:hover {
+                                    color: theme.themed($combobox-item-foreground-selected-pointer-over);
+                                    background: theme.themed($combobox-item-background-selected-pointer-over);
+                                }
 
-                        &[aria-selected]:not(:disabled):active {
-                            color: theme.themed($combobox-item-foreground-selected-pressed);
-                            background: theme.themed($combobox-item-background-selected-pressed);
-                        }
+                                &:active {
+                                    color: theme.themed($combobox-item-foreground-selected-pressed);
+                                    background: theme.themed($combobox-item-background-selected-pressed);
+                                }
+                            }
 
-                        &[aria-selected]:disabled {
-                            color: theme.themed($combobox-item-foreground-selected-disabled);
-                            background: theme.themed($combobox-item-background-selected-disabled);
+                            &:disabled {
+                                color: theme.themed($combobox-item-foreground-selected-disabled);
+                                background: theme.themed($combobox-item-background-selected-disabled);
+                            }
                         }
                     }
                 }

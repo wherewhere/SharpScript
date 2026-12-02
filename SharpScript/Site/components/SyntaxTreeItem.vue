@@ -123,14 +123,16 @@
                 background: theme.themed($tree-view-item-background);
                 color: theme.themed($tree-view-item-foreground);
 
-                &:not(:disabled):hover {
-                    background: theme.themed($tree-view-item-background-pointer-over);
-                    color: theme.themed($tree-view-item-foreground-pointer-over);
-                }
+                &:not(:disabled) {
+                    &:hover {
+                        background: theme.themed($tree-view-item-background-pointer-over);
+                        color: theme.themed($tree-view-item-foreground-pointer-over);
+                    }
 
-                &:not(:disabled):active {
-                    background: theme.themed($tree-view-item-background-pressed);
-                    color: theme.themed($tree-view-item-foreground-pressed);
+                    &:active {
+                        background: theme.themed($tree-view-item-background-pressed);
+                        color: theme.themed($tree-view-item-foreground-pressed);
+                    }
                 }
 
                 &:disabled {

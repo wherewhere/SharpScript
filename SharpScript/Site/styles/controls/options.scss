@@ -39,39 +39,41 @@ option {
         color: themed($combobox-item-foreground);
         background-color: blend(themed($combobox-item-background), themed($combobox-dropdown-background));
 
-        &:not(:disabled):hover {
-            color: themed($combobox-item-foreground-pointer-over);
-            background-color: blend(themed($combobox-item-background-pointer-over), themed($combobox-dropdown-background));
-        }
+        &:not(:disabled) {
+            &:hover {
+                color: themed($combobox-item-foreground-pointer-over);
+                background-color: blend(themed($combobox-item-background-pointer-over), themed($combobox-dropdown-background));
+            }
 
-        &:not(:disabled):active {
-            color: themed($combobox-item-foreground-pressed);
-            background-color: blend(themed($combobox-item-background-pressed), themed($combobox-dropdown-background));
+            &:active {
+                color: themed($combobox-item-foreground-pressed);
+                background-color: blend(themed($combobox-item-background-pressed), themed($combobox-dropdown-background));
+            }
+
+            &:checked {
+                color: themed($combobox-item-foreground-selected);
+                background-color: blend(themed($combobox-item-background-selected), themed($combobox-dropdown-background));
+
+                &:hover {
+                    color: themed($combobox-item-foreground-selected-pointer-over);
+                    background-color: blend(themed($combobox-item-background-selected-pointer-over), themed($combobox-dropdown-background));
+                }
+
+                &:active {
+                    color: themed($combobox-item-foreground-selected-pressed);
+                    background-color: blend(themed($combobox-item-background-selected-pressed), themed($combobox-dropdown-background));
+                }
+            }
         }
 
         &:disabled {
             color: themed($combobox-item-foreground-disabled);
             background-color: blend(themed($combobox-item-background-disabled), themed($combobox-dropdown-background));
-        }
 
-        &:not(:disabled):checked {
-            color: themed($combobox-item-foreground-selected);
-            background-color: blend(themed($combobox-item-background-selected), themed($combobox-dropdown-background));
-        }
-
-            &:not(:disabled):checked:hover {
-                color: themed($combobox-item-foreground-selected-pointer-over);
-                background-color: blend(themed($combobox-item-background-selected-pointer-over), themed($combobox-dropdown-background));
+            &:checked {
+                color: themed($combobox-item-foreground-selected-disabled);
+                background-color: blend(themed($combobox-item-background-selected-disabled), themed($combobox-dropdown-background));
             }
-
-            &:not(:disabled):checked:active {
-                color: themed($combobox-item-foreground-selected-pressed);
-                background-color: blend(themed($combobox-item-background-selected-pressed), themed($combobox-dropdown-background));
-            }
-
-        &:disabled:checked {
-            color: themed($combobox-item-foreground-selected-disabled);
-            background-color: blend(themed($combobox-item-background-selected-disabled), themed($combobox-dropdown-background));
         }
     }
 }

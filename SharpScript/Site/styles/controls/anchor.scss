@@ -11,16 +11,18 @@ a {
         color: themed($hyperlink-foreground);
         text-decoration: themed($hyperlink-underline-decoration);
 
-        &:hover {
-            color: themed($hyperlink-foreground-pointer-over);
-        }
+        &[href]:not([aria-disabled="true"]) {
+            &:hover {
+                color: themed($hyperlink-foreground-pointer-over);
+            }
 
-        &:active {
-            color: themed($hyperlink-foreground-pressed);
+            &:active {
+                color: themed($hyperlink-foreground-pressed);
+            }
         }
 
         &:not([href]),
-        &:not([href]):hover {
+        &[aria-disabled="true"] {
             color: themed($accent-text-fill-color-disabled);
         }
     }

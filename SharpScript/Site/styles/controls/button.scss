@@ -55,15 +55,17 @@ select {
         border-right: $button-border-theme-thickness solid themed($button-border);
         border-bottom: $button-border-theme-thickness solid themed($button-border-bottom);
 
-        &:not(:disabled):hover {
-            color: themed($button-foreground-pointer-over);
-            background: padding-box themed($button-background-pointer-over);
-        }
+        &:not(:disabled) {
+            &:hover {
+                color: themed($button-foreground-pointer-over);
+                background: padding-box themed($button-background-pointer-over);
+            }
 
-        &:not(:disabled):active {
-            color: themed($button-foreground-pressed);
-            background: padding-box themed($button-background-pressed);
-            border: $button-border-theme-thickness solid themed($button-border-pressed);
+            &:active {
+                color: themed($button-foreground-pressed);
+                background: padding-box themed($button-background-pressed);
+                border: $button-border-theme-thickness solid themed($button-border-pressed);
+            }
         }
 
         &:disabled {
@@ -80,15 +82,17 @@ select {
             border-right: $button-border-theme-thickness solid themed($accent-button-border);
             border-bottom: $button-border-theme-thickness solid themed($accent-button-border-bottom);
 
-            &:not(:disabled):hover {
-                color: themed($accent-button-foreground-pointer-over);
-                background: padding-box themed($accent-button-background-pointer-over);
-            }
+            &:not(:disabled) {
+                &:hover {
+                    color: themed($accent-button-foreground-pointer-over);
+                    background: padding-box themed($accent-button-background-pointer-over);
+                }
 
-            &:not(:disabled):active {
-                color: themed($accent-button-foreground-pressed);
-                background: padding-box themed($accent-button-background-pressed);
-                border: $button-border-theme-thickness solid themed($accent-button-border-pressed);
+                &:active {
+                    color: themed($accent-button-foreground-pressed);
+                    background: padding-box themed($accent-button-background-pressed);
+                    border: $button-border-theme-thickness solid themed($accent-button-border-pressed);
+                }
             }
 
             &:disabled {

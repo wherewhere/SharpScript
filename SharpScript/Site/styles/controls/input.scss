@@ -46,7 +46,7 @@ textarea {
     transition: background-color $control-faster-animation-duration ease-in-out, border-bottom-color $control-faster-animation-duration ease-in-out;
 
     &:not(:disabled):active,
-    &:not(:disabled):focus:not(:active) {
+    &:not(:disabled):focus {
         outline: none;
         padding: $text-control-theme-padding-focused;
     }
@@ -59,16 +59,18 @@ textarea {
         border-right: $text-control-border-theme-thickness solid themed($text-control-border);
         border-bottom: $text-control-border-theme-thickness solid themed($text-control-border-bottom);
 
-        &:not(:disabled):hover {
-            color: themed($text-control-foreground-pointer-over);
-            background: themed($text-control-background-pointer-over);
-        }
+        &:not(:disabled) {
+            &:hover {
+                color: themed($text-control-foreground-pointer-over);
+                background: themed($text-control-background-pointer-over);
+            }
 
-        &:not(:disabled):active,
-        &:not(:disabled):focus:not(:active) {
-            color: themed($text-control-foreground-focused);
-            background: themed($text-control-background-focused);
-            border-bottom: $text-control-border-theme-thickness-focused solid themed($text-control-border-bottom-focused);
+            &:active,
+            &:focus {
+                color: themed($text-control-foreground-focused);
+                background: themed($text-control-background-focused);
+                border-bottom: $text-control-border-theme-thickness-focused solid themed($text-control-border-bottom-focused);
+            }
         }
 
         &:disabled {
@@ -87,7 +89,7 @@ $compact-text-control-theme-padding-focused: 2px 4px 1px 4px;
     padding: $compact-text-control-theme-padding;
 
     &:not(:disabled):active,
-    &:not(:disabled):focus:not(:active) {
+    &:not(:disabled):focus {
         padding: $compact-text-control-theme-padding-focused;
     }
 }
