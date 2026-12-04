@@ -42,8 +42,10 @@ export default defineConfig({
                     preset: "advanced"
                 })
             ]
-        },
-        devSourcemap: true
+        }
+    },
+    dev: {
+        sourcemap: true
     },
     build: {
         outDir: "../wwwroot",
@@ -72,6 +74,9 @@ export default defineConfig({
                 }, {
                     name: "vb",
                     test: "@codemirror/legacy-modes/mode/vb"
+                }, {
+                    name: "webmcp-polyfill",
+                    test: "@w3c/webmcp-polyfill"
                 }]
             })
         },

@@ -125,7 +125,7 @@
 </template>
 
 <script lang="ts" setup>
-    import "./types";
+    import type { DeepMutable } from "./types";
     import type { Extension } from "@codemirror/state";
     import type { AstNodeItem, TextChanges } from "sharp-script";
     import type { setProperty, DotNetWorker, DiagnosticWrapper } from "./worker";
@@ -147,6 +147,7 @@
     import { getCustomCompletionAsync } from "./helpers/fingerprinting";
     import { setTimeoutAsync } from "./helpers/utils";
     import { shareCurrentUrlAsync } from "./helpers/share";
+    import { inputSchema, outputSchema } from "./helpers/schema";
     import { keywords } from "./package.json";
     import AsyncLock from "async-lock";
     import ComboBox from "./components/ComboBox.vue";
@@ -205,11 +206,11 @@
     useAnalytics(noreferrer);
 
     const code = shallowRef(csharpExample);
-    const language = shallowRef("CSharp");
+    const language = shallowRef<"CSharp" | "VisualBasic" | "IL" | "CIL">("CSharp");
     const inputLanguages = ref<readonly string[]>(["Default", "CSharp1", "CSharp2", "CSharp3", "CSharp4", "CSharp5", "CSharp6", "CSharp7", "CSharp7_1", "CSharp7_2", "CSharp7_3", "CSharp8", "CSharp9", "CSharp10", "CSharp11", "CSharp12", "CSharp13", "CSharp14", "CSharp15", "LatestMajor", "Preview", "Latest"]);
     const inputLanguage = shallowRef<string | undefined>("Preview");
     const isScript = shallowRef(false);
-    const output = shallowRef("Run");
+    const output = shallowRef<"Run" | "CSharp" | "IL" | "SyntaxTree">("Run");
     const outputLanguages = ref<readonly string[]>([]);
     const outputLanguage = shallowRef<string | undefined>("CSharp1");
     const loading = shallowRef(false);
@@ -472,22 +473,28 @@
                 }
             });
             message.value = mes;
+            return result;
         }
         catch (e: any) {
             const mesg = e?.message || `${e}`;
             message.value = t("message.error", mesg);
-            diagnostics.value.errors.push({
-                id: '',
+            const diagnostic = {
+                id: '' as const,
                 location: {
                     start: { line: 0, character: 0 },
                     end: { line: 0, character: 0 }
-                },
+                } as const,
                 message: mesg,
-                severity: "Error",
+                severity: "Error" as const,
                 actions: [],
                 tags: []
-            });
+            };
+            diagnostics.value.errors.push(diagnostic);
             console.error(e);
+            return {
+                diagnostics: [diagnostic],
+                outputs: []
+            };
         }
         finally {
             loading.value = false;
@@ -791,8 +798,6 @@
                 return "il";
             case "CSharp":
                 return "csharp";
-            case "VisualBasic":
-                return "vb";
             default:
                 return "plaintext";
         }
@@ -842,10 +847,10 @@
         const hash = location.hash.substring(1);
         if (hasHash.value = !!hash) {
             const params = new URLSearchParams(hash);
-            language.value = params.get("language") || "CSharp";
+            language.value = params.get("language") as "CSharp" | "VisualBasic" | "IL" | "CIL" || "CSharp";
             inputLanguage.value = params.get("version")
                 || (language.value === "VisualBasic" ? "Latest" : "Preview");
-            output.value = params.get("output") || "Run";
+            output.value = params.get("output") as "Run" | "CSharp" | "IL" | "SyntaxTree" || "Run";
             outputLanguage.value = params.get("csversion") || "CSharp1";
             isScript.value = params.has("script") && params.get("script") !== "false";
             code.value = params.has("code")
@@ -936,6 +941,52 @@
         }
         if (init) { initLinterAsync(); }
         addEventListener("hashchange", loadSettings);
+        if (!document.modelContext) {
+            await import("@w3c/webmcp-polyfill").then(x => x.installWebMCP());
+        }
+        const modelContext = document.modelContext;
+        if (modelContext) {
+            modelContext.registerTool({
+                name: "process",
+                title: "Process code",
+                description: "Process the current editor code using the current settings. Use get_settings to inspect them or set_settings to change them before processing. Run mode executes the code in the application.",
+                outputSchema,
+                execute() {
+                    return processAsync() as DeepMutable<ReturnType<typeof processAsync>>;
+                }
+            });
+            modelContext.registerTool({
+                name: "get_settings",
+                title: "Get settings",
+                description: "Get the current editor code and settings. Use before changing them with set_settings or processing the code with process.",
+                outputSchema: inputSchema,
+                execute() {
+                    return {
+                        language: language.value,
+                        version: inputLanguage.value,
+                        output: output.value,
+                        csversion: outputLanguage.value,
+                        script: isScript.value,
+                        code: code.value
+                    };
+                }
+            });
+            modelContext.registerTool({
+                name: "set_settings",
+                title: "Set settings",
+                description: "Update the editor code and settings without processing. Use get_settings to inspect the current values and process to apply them. Omitted or empty string fields remain unchanged; script is set to false unless explicitly set to true.",
+                inputSchema,
+                execute(inputObject) {
+                    inputObject.language && (language.value = inputObject.language);
+                    inputObject.version && (inputLanguage.value = inputObject.version);
+                    inputObject.output && (output.value = inputObject.output);
+                    inputObject.csversion && (outputLanguage.value = inputObject.csversion);
+                    isScript.value = inputObject.script === true;
+                    inputObject.code && (code.value = inputObject.code);
+                    return "ok";
+                }
+            });
+        }
     });
 </script>
 

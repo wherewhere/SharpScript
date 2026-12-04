@@ -40,6 +40,7 @@
   "devDependencies": {
     "@types/node": "^26.0.0",
     "@vitejs/plugin-vue": "^6.0.0",
+    "bilibili-toy": "^0.2.0",
     "cssnano": "^9.0.0",
     "eslint": "^10.0.0",
     "mime": "^4.0.0",
@@ -58,6 +59,7 @@
     "@replit/codemirror-vscode-keymap": "^6.0.0",
     "@uiw/codemirror-theme-vscode": "^4.0.0",
     "@unhead/vue": "^3.0.0",
+    "@w3c/webmcp-polyfill": "^0.2.0",
     "@where/codemirror-lang-csharp": "^6.0.0",
     "ansi_up": "^6.0.0",
     "async-lock": "^1.0.0",

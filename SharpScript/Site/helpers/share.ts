@@ -1,4 +1,5 @@
-/// <reference types="../toy.d.ts" />
+/// <reference types="bilibili-toy/types" />
+import "../types";
 import { useScriptAsync } from "./unhead";
 
 const isToy = location.host === "www.bilibilitoy.com";

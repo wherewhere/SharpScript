@@ -12,7 +12,7 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Features" Version="5.15.0-1.26576.108" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Features" Version="5.15.0-1.26603.110" />
   </ItemGroup>
 
   <ItemGroup>
