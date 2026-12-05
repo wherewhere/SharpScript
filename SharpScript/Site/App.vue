@@ -127,7 +127,7 @@
 <script lang="ts" setup>
     import type { DeepMutable } from "./types";
     import type { Extension } from "@codemirror/state";
-    import type { AstNodeItem, TextChanges } from "sharp-script";
+    import type { AstNodeItem, DiagnosticSeverity, TextChanges } from "sharp-script";
     import type { setProperty, DotNetWorker, DiagnosticWrapper } from "./worker";
     import type { ChangeHandler, ExtensionHandler, TooltipHandler } from "./components/CodeMirror.vue";
     import { computed, nextTick, onMounted, ref, shallowRef, useTemplateRef, watch, watchPostEffect } from "vue";
@@ -438,7 +438,27 @@
         warnings: [] as DiagnosticWrapper[],
         infos: [] as DiagnosticWrapper[]
     });
+    function createDiagnostic<T extends DiagnosticSeverity>(message: string, severity: T) {
+        return {
+            id: '' as const,
+            location: {
+                start: { line: 0, character: 0 },
+                end: { line: 0, character: 0 }
+            } as const,
+            message,
+            severity,
+            actions: [],
+            tags: []
+        };
+    }
+
     async function processAsync() {
+        if (loading.value) {
+            return {
+                diagnostics: [createDiagnostic("Already handling a request.", "Error")],
+                outputs: []
+            };
+        }
         try {
             loading.value = true;
             const mes = message.value;
@@ -478,17 +498,7 @@
         catch (e: any) {
             const mesg = e?.message || `${e}`;
             message.value = t("message.error", mesg);
-            const diagnostic = {
-                id: '' as const,
-                location: {
-                    start: { line: 0, character: 0 },
-                    end: { line: 0, character: 0 }
-                } as const,
-                message: mesg,
-                severity: "Error" as const,
-                actions: [],
-                tags: []
-            };
+            const diagnostic = createDiagnostic(mesg, "Error");
             diagnostics.value.errors.push(diagnostic);
             console.error(e);
             return {
