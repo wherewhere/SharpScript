@@ -6,6 +6,7 @@ import dotnetFrameworkStaticFiles from "./helpers/dotnet-framework-static-files.
 import githubImporter from "./helpers/github-importer.mts";
 import svgo from "postcss-svgo";
 import cssnano from "cssnano";
+import advanced from "cssnano/presets/advanced";
 import getOutputOptions from "./helpers/output.mts";
 
 export default defineConfig({
@@ -39,7 +40,7 @@ export default defineConfig({
             plugins: [
                 svgo(),
                 cssnano({
-                    preset: "advanced"
+                    preset: advanced
                 })
             ]
         }

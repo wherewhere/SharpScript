@@ -28,7 +28,7 @@ $_mode: light !default;
 }
 
 @function blend($foreground, $background) {
-    $alpha: color.alpha($foreground);
+    $alpha: color.channel($foreground, "alpha");
     $fg-r: color.channel($foreground, "red", $space: rgb);
     $fg-g: color.channel($foreground, "green", $space: rgb);
     $fg-b: color.channel($foreground, "blue", $space: rgb);
