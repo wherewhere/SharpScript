@@ -195,6 +195,8 @@ namespace SharpScript.Common
                     fingerprinting,
                     "Microsoft.CSharp",
                     "Microsoft.VisualBasic.Core",
+                    "System.Collections",
+                    "System.Collections.Immutable",
                     "System.ComponentModel.Primitives",
                     "System.Console",
                     "System.Linq",
