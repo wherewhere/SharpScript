@@ -885,10 +885,13 @@
     function setSettings() {
         const settings: Record<string, string> = {};
         if (noreferrer) {
-            settings.noreferrer = "true";
+            settings.noreferrer = '';
         }
         if (noWorker) {
-            settings.noworker = "true";
+            settings.noworker = '';
+        }
+        if (init) {
+            settings.init = '';
         }
         if (language.value !== "CSharp") {
             settings.language = language.value;
@@ -897,7 +900,7 @@
             settings.output = output.value;
         }
         if (isScript.value) {
-            settings.script = "true";
+            settings.script = '';
         }
         if (inputLanguages.value.length) {
             if (settings.language === "VisualBasic") {
