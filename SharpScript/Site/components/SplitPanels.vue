@@ -1,37 +1,45 @@
 <template>
     <div class="split-panels" :direction="direction" ref="root">
-        <div class="slotted slot1">
+        <div class="slotted slot1" :id="panel1Id">
             <slot name="panel1"></slot>
         </div>
-        <div class="median" ref="median" @pointerdown="pointerdown">
-            <span class="handle" role="button"></span>
+        <div class="median" ref="median" role="separator" tabindex="0" :aria-label="ariaLabel"
+             :aria-controls="`${panel1Id} ${panel2Id}`"
+             :aria-orientation="direction === 'row' ? 'vertical' : 'horizontal'" :aria-valuenow="separatorValue"
+             aria-valuemin="0" aria-valuemax="100" @pointerdown="pointerdown" @keydown="keydown">
+            <span class="handle" aria-hidden="true"></span>
         </div>
-        <div v-if="!collapsed" class="slotted slot2">
+        <div v-if="!collapsed" class="slotted slot2" :id="panel2Id">
             <slot name="panel2"></slot>
         </div>
     </div>
 </template>
 
 <script lang="ts" setup>
-    import { onMounted, shallowRef, useTemplateRef, watch } from "vue";
+    import { onMounted, shallowRef, useId, useTemplateRef, watch } from "vue";
 
-    const { direction = "row", collapsed, barsize = 8, barhandle, slot1minsize, slot2minsize } = defineProps<{
+    const { direction = "row", collapsed, barsize = 8, barhandle, slot1minsize, slot2minsize, ariaLabel = "Resize panels" } = defineProps<{
         direction?: "row" | "column";
         collapsed?: boolean;
         barsize?: number;
         barhandle?: boolean;
         slot1minsize?: number;
         slot2minsize?: number;
+        ariaLabel?: string;
     }>();
 
     const root = useTemplateRef("root");
     const median = useTemplateRef("median");
+    const id = useId();
+    const panel1Id = `${id}-panel1`;
+    const panel2Id = `${id}-panel2`;
     const emit = defineEmits<{
         (e: "splittercollapsed", payload: { collapsed: boolean }): void;
         (e: "splitterresized", payload: { panel1size: number, panel2size: number }): void;
     }>();
 
     const isResizing = shallowRef(false);
+    const separatorValue = shallowRef(50);
 
     watch(
         isResizing,
@@ -91,7 +99,8 @@
 
     let slot1size = 0, slot2size = 0, totalsize = 0, left = 0, right = 0, top = 0;
 
-    function pointerdown() {
+    function pointerdown(event: PointerEvent) {
+        (event.currentTarget as HTMLElement).focus();
         isResizing.value = true;
         const clientRect = root.value!.getBoundingClientRect();
         left = clientRect.x;
@@ -124,51 +133,63 @@
     function resizeDrag(e: { clientX: number, clientY: number }) {
         if (direction === "row") {
             const newMedianStart = (document.body.dir === '' || document.body.dir === "ltr") ? (e.clientX - left) : (right - e.clientX);
-            const median = barsize;
-
-            slot1size = Math.floor(newMedianStart - (median / 2));
-            slot2size = Math.floor(root.value!.clientWidth - slot1size - (median / 2));
-
-            let min1size = ensurevalue(slot1minsize);
-            if (slot1size < min1size) {
-                slot1size = Math.floor(min1size);
-                slot2size = Math.floor(root.value!.clientWidth - slot1size - (median / 2));
-            }
-            let min2size = ensurevalue(slot2minsize);
-            if (slot2size < min2size) {
-                slot2size = Math.floor(min2size);
-                slot1size = Math.floor(root.value!.clientWidth - slot2size - (median / 2));
-            }
-
-            const totalSize = slot1size + slot2size - median;
-            let slot1fraction = (slot1size / totalSize).toFixed(2);
-            let slot2fraction = (slot2size / totalSize).toFixed(2);
-            root.value!.style.gridTemplateColumns = `${slot1fraction}fr ${median}px ${slot2fraction}fr`;
-        }
-        if (direction === "column") {
+            resizeToPixel(newMedianStart - (barsize / 2));
+        } else {
             const newMedianTop = e.clientY - top;
-            const median = barsize;
-
-            slot1size = Math.floor(newMedianTop - (median / 2));
-            slot2size = Math.floor(root.value!.clientHeight - slot1size - (median / 2));
-
-            let min1size = ensurevalue(slot1minsize);
-            if (slot1size < min1size) {
-                slot1size = Math.floor(min1size);
-                slot2size = Math.floor(root.value!.clientHeight - slot1size - (median / 2));
-            }
-            let min2size = ensurevalue(slot2minsize);
-            if (slot2size < min2size) {
-                slot2size = Math.floor(min2size);
-                slot1size = Math.floor(root.value!.clientHeight - slot2size - (median / 2));
-            }
-
-            const totalSize = slot1size + slot2size - median;
-            let slot1fraction = (slot1size / totalSize).toFixed(2);
-            let slot2fraction = (slot2size / totalSize).toFixed(2);
-
-            root.value!.style.gridTemplateRows = `${slot1fraction}fr ${median}px ${slot2fraction}fr`;
+            resizeToPixel(newMedianTop - (barsize / 2));
         }
+    }
+
+    function resizeToPixel(firstPanelSize: number) {
+        totalsize = direction === "row" ? root.value!.clientWidth : root.value!.clientHeight;
+        const availableSize = Math.max(0, totalsize - barsize);
+        const minimum1 = ensurevalue(slot1minsize);
+        const minimum2 = ensurevalue(slot2minsize);
+        slot1size = Math.min(Math.max(firstPanelSize, minimum1), Math.max(minimum1, availableSize - minimum2));
+        slot2size = Math.max(0, availableSize - slot1size);
+        const firstFraction = availableSize ? slot1size / availableSize : 0.5;
+        const secondFraction = 1 - firstFraction;
+
+        if (direction === "row") {
+            root.value!.style.gridTemplateColumns = `${firstFraction}fr ${barsize}px ${secondFraction}fr`;
+        } else {
+            root.value!.style.gridTemplateRows = `${firstFraction}fr ${barsize}px ${secondFraction}fr`;
+        }
+        separatorValue.value = Math.round(firstFraction * 100);
+    }
+
+    function resizeToPercent(value: number) {
+        totalsize = direction === "row" ? root.value!.clientWidth : root.value!.clientHeight;
+        resizeToPixel(Math.max(0, totalsize - barsize) * value / 100);
+    }
+
+    function keydown(event: KeyboardEvent) {
+        const decreaseKey = direction === "row" ? "ArrowLeft" : "ArrowUp";
+        const increaseKey = direction === "row" ? "ArrowRight" : "ArrowDown";
+        const step = event.shiftKey ? 10 : 2;
+
+        switch (event.key) {
+            case decreaseKey:
+                event.preventDefault();
+                resizeToPercent(separatorValue.value - step);
+                break;
+            case increaseKey:
+                event.preventDefault();
+                resizeToPercent(separatorValue.value + step);
+                break;
+            case "Home":
+                event.preventDefault();
+                resizeToPercent(0);
+                break;
+            case "End":
+                event.preventDefault();
+                resizeToPercent(100);
+                break;
+            default:
+                return;
+        }
+
+        emit("splitterresized", { panel1size: slot1size, panel2size: slot2size });
     }
 
     function updateBarSizeStyle() {
@@ -184,18 +205,16 @@
         }
     }
 
-    function ensurevalue(value: string | number | any) {
+    function ensurevalue(value: string | number | undefined) {
         if (!value) { return 0; }
-
-        value = value.trim().toLowerCase();
-
-        if (value.endsWith('%')) { return totalsize * parseFloat(value) / 100; }
-
-        if (value.endsWith("px")) { return parseFloat(value); }
-
-        if (value.endsWith("fr")) { return totalsize * parseFloat(value); }
-
-        return 0;
+        else if (typeof value === "number") { return value; }
+        else {
+            const normalized = value.trim().toLowerCase();
+            return normalized.endsWith('%') ? totalsize * parseFloat(normalized) / 100
+                : normalized.endsWith("px") ? parseFloat(normalized)
+                    : normalized.endsWith("fr") ? totalsize * parseFloat(normalized)
+                        : 0;
+        }
     }
 
     onMounted(updateBarSizeStyle);
@@ -317,6 +336,15 @@
         align-items: center;
         justify-content: center;
         transition: background-color colors.$control-faster-animation-duration ease-in-out;
+
+        &:focus-visible {
+            outline: 2px solid;
+            outline-offset: -2px;
+
+            @include theme.auto-theme {
+                outline-color: theme.themed(colors.$focus-stroke-color-outer);
+            }
+        }
 
         span.handle {
             border-radius: 1px;

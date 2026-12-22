@@ -1,5 +1,5 @@
 <template>
-    <svg class="refresh-ring" width="16" height="16" viewBox="0 0 16 16">
+    <svg class="refresh-ring" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
         <circle class="indeterminate-indicator" cx="8px" cy="8px" r="7px"></circle>
     </svg>
 </template>

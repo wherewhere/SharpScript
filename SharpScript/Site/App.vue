@@ -1,26 +1,30 @@
 <template>
-    <div class="content">
-        <SplitPanels class="split-view" :direction="direction">
+    <main class="content" :aria-busy="loading || !isInitDotnet">
+        <SplitPanels class="split-view" :direction="direction" :aria-label="t('accessibility.resizePanels')">
             <template #panel1>
-                <div class="toolbar">
+                <div class="toolbar" role="toolbar" :aria-label="t('accessibility.inputToolbar')">
                     <div class="toolgroup">
                         <ComboBox name="language" :title="t('input.language.title')"
-                                  :placeholder="t('input.language.placeholder')" position="below" v-model="language">
+                                  :aria-label="t('input.language.title')" :placeholder="t('input.language.placeholder')"
+                                  position="below" v-model="language">
                             <ComboBoxItem title="CSharp" value="CSharp">C#</ComboBoxItem>
                             <ComboBoxItem title="VisualBasic" value="VisualBasic">VB</ComboBoxItem>
                             <ComboBoxItem title="Mono IL" value="IL">IL</ComboBoxItem>
                             <ComboBoxItem title="CoreCLR IL" value="CIL">CIL</ComboBoxItem>
                         </ComboBox>
-                        <ToggleButton v-if="!isIL" v-model="isScript">{{ t("input.language.script") }}</ToggleButton>
+                        <ToggleButton v-if="!isIL" v-model="isScript" :aria-label="t('input.language.script')">
+                            {{ t("input.language.script") }}
+                        </ToggleButton>
                     </div>
                     <div class="toolgroup">
-                        <button :title="loading ? message : t('input.process.title')" @click="processAsync"
-                                :disabled="loading || isSyntaxTree" class="icon-button">
+                        <button type="button" :title="loading ? message : t('input.process.title')"
+                                :aria-label="loading ? message : t('input.process.title')" :aria-busy="loading"
+                                @click="processAsync" :disabled="loading || isSyntaxTree" class="icon-button">
                             <ProgressRing v-if="loading" style="width: 12px; height: 12px;" />
-                            <TriangleRight12Filled v-else style="fill: currentColor;" />
+                            <TriangleRight12Filled v-else style="fill: currentColor;" aria-hidden="true" />
                         </button>
                         <ComboBox name="version" v-if="inputLanguages.length" v-model="inputLanguage"
-                                  :title="t('input.version.title')" position="below"
+                                  :aria-label="t('input.version.title')" :title="t('input.version.title')" position="below"
                                   :placeholder="t('input.version.placeholder')">
                             <ComboBoxItem v-for="item in inputLanguages" :title="item" :value="item">
                                 {{ getVersion(item) }}
@@ -29,14 +33,16 @@
                     </div>
                 </div>
                 <CodeMirror class="editor" v-model:value="code" :language="getLauguage()" :readonly="loading"
-                            :lint-gutter="lintGutter" :linter="linter" :keymap="keymapProp" :signature="signature" ref="editor"
-                            :roslyn-tooltip="roslynTooltip.input" :roslyn-completion="roslynCompletion" @change="onChange" />
+                            :aria-label="t('accessibility.inputEditor')" :lint-gutter="lintGutter" :linter="linter"
+                            :keymap="keymapProp" :signature="signature" ref="editor" :roslyn-tooltip="roslynTooltip.input"
+                            :roslyn-completion="roslynCompletion" @change="onChange" />
             </template>
             <template #panel2>
-                <div class="toolbar">
+                <div class="toolbar" role="toolbar" :aria-label="t('accessibility.outputToolbar')">
                     <div class="toolgroup">
                         <ComboBox name="output" :title="t('output.language.title')"
-                                  :placeholder="t('output.language.placeholder')" position="below" v-model="output">
+                                  :aria-label="t('output.language.title')" :placeholder="t('output.language.placeholder')"
+                                  position="below" v-model="output">
                             <ComboBoxItem title="CSharp" value="CSharp">C#</ComboBoxItem>
                             <ComboBoxItem title="IL" value="IL">IL</ComboBoxItem>
                             <ComboBoxItem title="Run" value="Run">{{ t("output.language.run") }}</ComboBoxItem>
@@ -44,26 +50,29 @@
                                 {{ t("output.language.syntaxTree") }}
                             </ComboBoxItem>
                         </ComboBox>
-                        <button class="icon-button" v-if="isInitLinter || isIL" :title="t('output.format.title')"
+                        <button type="button" class="icon-button" v-if="isInitLinter || isIL"
+                                :title="t('output.format.title')" :aria-label="t('output.format.title')"
                                 @click="formatEditorAsync" :disabled="loading">
-                            <CodeText16Regular style="fill: currentColor;" />
+                            <CodeText16Regular style="fill: currentColor;" aria-hidden="true" />
                         </button>
                     </div>
                     <div class="toolgroup">
-                        <button class="icon-button" v-if="hasHash" :title="t('output.share.title')"
-                                @click="shareCurrentUrlAsync">
-                            <Share16Regular style="fill: currentColor;" />
+                        <button type="button" class="icon-button" v-if="hasHash" :title="t('output.share.title')"
+                                :aria-label="t('output.share.title')" @click="shareCurrentUrlAsync">
+                            <Share16Regular style="fill: currentColor;" aria-hidden="true" />
                         </button>
-                        <button class="icon-button" v-if="isInitLinter && !diagnostics.errors.length"
-                                :title="t('output.download.title')" @click="downloadAssemblyAsync" :disabled="loading">
-                            <ArrowDownload16Regular style="fill: currentColor;" />
+                        <button type="button" class="icon-button" v-if="isInitLinter && !diagnostics.errors.length"
+                                :aria-label="t('output.download.title')" :title="t('output.download.title')"
+                                @click="downloadAssemblyAsync" :disabled="loading">
+                            <ArrowDownload16Regular style="fill: currentColor;" aria-hidden="true" />
                         </button>
-                        <button class="icon-button" v-if="!isInitLinter" :title="t('output.linter.title')"
-                                @click="initLinterAsync" :disabled="loading">
-                            <Sparkle16Regular style="fill: currentColor;" />
+                        <button type="button" class="icon-button" v-if="!isInitLinter" :title="t('output.linter.title')"
+                                :aria-label="t('output.linter.title')" @click="initLinterAsync" :disabled="loading">
+                            <Sparkle16Regular style="fill: currentColor;" aria-hidden="true" />
                         </button>
                         <ComboBox name="version" v-if="outputLanguages.length" v-model="outputLanguage" position="below"
-                                  :title="t('output.version.title')" :placeholder="t('output.version.placeholder')">
+                                  :aria-label="t('output.version.title')" :title="t('output.version.title')"
+                                  :placeholder="t('output.version.placeholder')">
                             <ComboBoxItem v-for="item in outputLanguages" :title="item" :value="item">
                                 {{ getVersion(item) }}
                             </ComboBoxItem>
@@ -72,28 +81,32 @@
                 </div>
                 <div class="editor">
                     <CodeMirror v-if="isDecompile && results.decompiled && !diagnostics.errors.length"
-                                v-model:value="results.decompiled" :language="getOutputLanguage()"
-                                :roslyn-tooltip="roslynTooltip.output" :readonly="true" style="flex: 1;" />
+                                :aria-label="t('accessibility.outputEditor')" v-model:value="results.decompiled"
+                                :language="getOutputLanguage()" :roslyn-tooltip="roslynTooltip.output" :readonly="true"
+                                style="flex: 1;" />
                     <div class="output" v-else>
-                        <ol class="syntax-tree" v-if="isSyntaxTree && syntaxTree">
+                        <ol class="syntax-tree" v-if="isSyntaxTree && syntaxTree" role="tree"
+                            :aria-label="t('output.language.syntaxTree')">
                             <SyntaxTreeItem :item="syntaxTree" />
                         </ol>
-                        <output v-else-if="isRun && results.outputs.length && !diagnostics.errors.length">
+                        <output v-else-if="isRun && results.outputs.length && !diagnostics.errors.length"
+                                :aria-label="t('accessibility.consoleOutput')" aria-live="polite">
                             <pre class="unset" v-for="item in renderConsole(results.outputs)" v-html="item"></pre>
                         </output>
-                        <table cellpadding="4"
+                        <table cellpadding="4" :aria-label="t('accessibility.diagnostics')"
                                v-else-if="diagnostics.errors.length || diagnostics.warnings.length || diagnostics.infos.length">
                             <thead>
                                 <tr>
-                                    <th style="width: 20px;"></th>
-                                    <th>ID</th>
-                                    <th>{{ t("output.diagnostic.message") }}</th>
-                                    <th>{{ t("output.diagnostic.location") }}</th>
+                                    <th scope="col" :aria-label="t('accessibility.severity')"></th>
+                                    <th scope="col">ID</th>
+                                    <th scope="col">{{ t("output.diagnostic.message") }}</th>
+                                    <th scope="col">{{ t("output.diagnostic.location") }}</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr v-for="item in [...diagnostics.errors, ...diagnostics.warnings, ...diagnostics.infos]">
-                                    <td :class="item.severity.toLowerCase() + '-icon'" :title="item.severity"></td>
+                                    <td :class="item.severity.toLowerCase() + '-icon'" :title="item.severity"
+                                        :aria-label="item.severity"></td>
                                     <td>{{ item.id }}</td>
                                     <td class="message">{{ item.message }}</td>
                                     <td>{{ getLocation(item) }}</td>
@@ -104,24 +117,28 @@
                 </div>
             </template>
         </SplitPanels>
-        <footer class="status-bar">
-            <div style="height: 20px;">
-                <Alert16Regular style="fill: currentColor; margin: 3px 4px -3px 0;" title="{{ $t('status.alert') }}" />
+        <footer class="status-bar" :aria-label="t('accessibility.status')">
+            <div style="height: 20px;" role="status" aria-live="polite">
+                <Alert16Regular style="fill: currentColor; margin: 3px 4px -3px 0;" aria-hidden="true" />
                 <span>{{ message }}</span>
             </div>
-            <div style="height: 20px;" @dblclick="() => results = { outputs: [] }">
+            <div style="height: 20px;" role="button" tabindex="0"
+                 :aria-label="t('accessibility.clearOutput', [diagnostics.errors.length, diagnostics.warnings.length])"
+                 @dblclick="() => results = { outputs: [] }" @keydown.enter="results = { outputs: [] }"
+                 @keydown.space.prevent="results = { outputs: [] }">
                 <span :title="t('status.errors', [diagnostics.errors.length])">
-                    <DismissCircle16Regular style="fill: currentColor; margin: 3px 0 -3px 0;" />
+                    <DismissCircle16Regular style="fill: currentColor; margin: 3px 0 -3px 0;" aria-hidden="true" />
                     <span style="margin: 0 0 0 4px;">{{ diagnostics.errors.length }}</span>
                 </span>
                 <span :title="t('status.warnings', [diagnostics.warnings.length])" style="margin: 0 0 0 4px;">
-                    <Warning16Regular style="fill: currentColor; margin: 3px 0 -3px 0;" />
+                    <Warning16Regular style="fill: currentColor; margin: 3px 0 -3px 0;" aria-hidden="true" />
                     <span style="margin: 0 0 0 4px;">{{ diagnostics.warnings.length }}</span>
                 </span>
             </div>
         </footer>
+    </main>
+    <div class="loading-progress" v-if="!isInitDotnet" role="progressbar" :aria-label="t('message.loadingDotnet')">
     </div>
-    <div class="loading-progress" v-if="!isInitDotnet"></div>
 </template>
 
 <script lang="ts" setup>
@@ -780,7 +797,12 @@
             roslynTooltip.value.input = options => createTooltip(getInfoTipAsync, options);
             roslynTooltip.value.output = () => createTooltip(getCSharpInfoTipLiteAsync);
 
-            signature.value = signatureHelp(getSignatureHelpAsync);
+            signature.value = signatureHelp(getSignatureHelpAsync, {
+                title: t("accessibility.signatureHelp"),
+                previous: t("accessibility.previousSignature"),
+                next: t("accessibility.nextSignature"),
+                position: (current, total) => t("accessibility.signaturePosition", [current, total])
+            });
 
             keymapProp.value = keymap.of(createFormatKeymap(isIL, formatCodeAsync));
 
@@ -1017,6 +1039,8 @@
     }
 
     :root {
+        width: 100%;
+        height: 100%;
         --large-gap-size: 8px;
         --font-size: #{colors.$content-control-font-size};
         --status-bar-height: 32px;
@@ -1046,6 +1070,11 @@
         @include theme.auto-theme {
             background: theme.themed(colors.$solid-background-fill-color-base);
             color: theme.themed(colors.$text-fill-color-primary);
+        }
+
+        #vue-app {
+            width: 100%;
+            height: 100%;
         }
     }
 
@@ -1098,6 +1127,9 @@
 
             button.icon-button {
                 padding: 0;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
                 width: var(--status-bar-height);
                 height: var(--status-bar-height);
             }
@@ -1220,6 +1252,15 @@
 
             >div {
                 transform: translateY(-1px);
+
+                &[role="button"]:focus-visible {
+                    outline: 2px solid;
+                    outline-offset: 1px;
+
+                    @include theme.auto-theme {
+                        outline-color: theme.themed(colors.$focus-stroke-color-outer);
+                    }
+                }
             }
         }
     }

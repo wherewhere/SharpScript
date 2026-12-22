@@ -45,10 +45,14 @@ textarea {
     line-height: $content-control-line-height;
     transition: background-color $control-faster-animation-duration ease-in-out, border-bottom-color $control-faster-animation-duration ease-in-out;
 
-    &:not(:disabled):active,
-    &:not(:disabled):focus {
-        outline: none;
-        padding: $text-control-theme-padding-focused;
+    &:not(:disabled) {
+
+        &:active,
+        &:focus,
+        &:focus-visible {
+            outline: none;
+            padding: $text-control-theme-padding-focused;
+        }
     }
 
     @include auto-theme {

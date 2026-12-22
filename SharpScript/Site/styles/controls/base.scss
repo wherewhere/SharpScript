@@ -1,0 +1,14 @@
+@use "../theme" as *;
+@use "../colors" as *;
+
+$scroll-bar-thumb-fill: $control-strong-fill-color-default;
+$scroll-bar-track-fill: ( light: rgba(252, 252, 252, 0), dark: rgba(44, 44, 44, 0.15) );
+
+* {
+    outline-width: 2px;
+
+    @include auto-theme {
+        outline-color: themed($focus-stroke-color-outer);
+        scrollbar-color: themed($scroll-bar-thumb-fill) themed($scroll-bar-track-fill);
+    }
+}

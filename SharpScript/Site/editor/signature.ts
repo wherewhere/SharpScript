@@ -7,7 +7,19 @@ import { createSection, renderPartsTo } from "../helpers/render-parts";
 import CaretLeft16Filled from "@fluentui/svg-icons/icons/caret_left_16_filled.svg?raw";
 import CaretRight16Filled from "@fluentui/svg-icons/icons/caret_right_16_filled.svg?raw";
 
-const signaturePlugin = ViewPlugin.define((view, getSignatureHelpAsync: typeof dotnet.getSignatureHelpAsync) => {
+type SignatureAccessibilityLabels = {
+    title: string;
+    previous: string;
+    next: string;
+    position: (current: number, total: number) => string;
+};
+
+type SignaturePluginOptions = {
+    getSignatureHelpAsync: typeof dotnet.getSignatureHelpAsync;
+    accessibilityLabels: SignatureAccessibilityLabels;
+};
+
+const signaturePlugin = ViewPlugin.define((view, { getSignatureHelpAsync, accessibilityLabels }: SignaturePluginOptions) => {
     let activeRequest: { pos: number, drop: boolean } | undefined;
     let delayedRequest = 0 as number | ReturnType<typeof setTimeout>;
 
@@ -21,7 +33,12 @@ const signaturePlugin = ViewPlugin.define((view, getSignatureHelpAsync: typeof d
             let cur = view.state.field(signatureState);
             // Don't update at all if nothing changed
             if (cur && sameSignatures(cur.data, result)) { return; }
-            view.dispatch({ effects: signatureEffect.of(result) });
+            view.dispatch({
+                effects: signatureEffect.of({
+                    data: result,
+                    accessibilityLabels
+                })
+            });
         }
         else if (view.state.field(signatureState)) {
             view.dispatch({ effects: signatureEffect.of(undefined) })
@@ -115,15 +132,15 @@ const signatureState = StateField.define<SignatureState | undefined>({
         for (const e of tr.effects) {
             if (e.is(signatureEffect)) {
                 if (e.value) {
-                    const data = e.value;
+                    const { data, accessibilityLabels } = e.value;
                     return {
                         data,
                         tooltip: {
                             above: true,
-                            pos: e.value.applicableSpan.start,
-                            end: e.value.applicableSpan.end,
+                            pos: data.applicableSpan.start,
+                            end: data.applicableSpan.end,
                             create: () => {
-                                return { dom: renderSignatureList(data) };
+                                return { dom: renderSignatureList(data, accessibilityLabels) };
                             }
                         }
                     };
@@ -145,7 +162,10 @@ const signatureState = StateField.define<SignatureState | undefined>({
     provide: f => showTooltip.from(f, sig => sig ? sig.tooltip : null)
 });
 
-const signatureEffect = StateEffect.define<SignatureHelpItemsData | undefined>()
+const signatureEffect = StateEffect.define<{
+    data: SignatureHelpItemsData;
+    accessibilityLabels: SignatureAccessibilityLabels;
+} | undefined>()
 
 function renderParameterTo(parent: HTMLElement, signature: SignatureHelpParameterData) {
     renderPartsTo(parent, signature.prefixDisplayParts, false);
@@ -202,11 +222,16 @@ function renderSignatureTo(parent: HTMLElement, signature: SignatureHelpItemData
     renderPartsTo(title, signature.suffixDisplayParts, false);
 }
 
-function renderSignatureList(signatures: SignatureHelpItemsData) {
+function renderSignatureList(signatures: SignatureHelpItemsData, accessibilityLabels: SignatureAccessibilityLabels) {
     const container = document.createElement("div");
     container.className = "signature-tooltip";
+    container.role = "group";
+    container.ariaLabel = accessibilityLabels.title;
 
-    let current = signatures.selectedItemIndex || 0;
+    let current = Math.min(
+        Math.max(signatures.selectedItemIndex ?? 0, 0),
+        Math.max(signatures.items.length - 1, 0)
+    );
     if (signatures.items.length > 1) {
         const title = document.createElement("div");
         title.className = "signature-title";
@@ -217,25 +242,34 @@ function renderSignatureList(signatures: SignatureHelpItemsData) {
         title.appendChild(nav);
 
         const left = document.createElement("button");
+        left.type = "button";
         left.className = "signature-nav-button left";
+        left.ariaLabel = accessibilityLabels.previous;
         left.innerHTML = CaretLeft16Filled;
+        left.querySelector("svg")?.setAttribute("aria-hidden", "true");
         left.addEventListener("click", () => switchSignature(-1));
         if (current === 0) { left.disabled = true; }
         nav.appendChild(left);
 
         const indexer = document.createElement("span");
-        indexer.textContent = `${current + 1} / ${signatures.items.length}`;
+        indexer.ariaLive = "polite";
+        indexer.ariaAtomic = "true";
+        updateIndexer();
         nav.appendChild(indexer);
 
         const right = document.createElement("button");
+        right.type = "button";
         right.className = "signature-nav-button right";
+        right.ariaLabel = accessibilityLabels.next;
         right.innerHTML = CaretRight16Filled;
+        right.querySelector("svg")?.setAttribute("aria-hidden", "true");
         right.addEventListener("click", () => switchSignature(1));
         if (current === signatures.items.length - 1) { right.disabled = true; }
         nav.appendChild(right);
 
         const dot = document.createElement('i');
         dot.className = "signature-dot";
+        dot.ariaHidden = "true";
         dot.style.opacity = signatures.selectedItemIndex === current ? '1' : '0';
         title.appendChild(dot);
 
@@ -276,13 +310,19 @@ function renderSignatureList(signatures: SignatureHelpItemsData) {
                 if (newIndex < length) {
                     current = newIndex;
                     content.innerHTML = '';
-                    indexer.textContent = `${current + 1} / ${length}`;
+                    updateIndexer();
                     left.disabled = current === 0;
                     right.disabled = current === length - 1;
                     dot.style.opacity = signatures.selectedItemIndex === current ? '1' : '0';
                     renderSignatureTo(content, signatures.items[current], signatures.argumentIndex);
                 }
             }
+        }
+
+        function updateIndexer() {
+            const currentLabel = accessibilityLabels.position(current + 1, signatures.items.length);
+            indexer.textContent = `${current + 1} / ${signatures.items.length}`;
+            indexer.ariaLabel = currentLabel;
         }
     }
 
@@ -295,9 +335,12 @@ function renderSignatureList(signatures: SignatureHelpItemsData) {
     return container;
 }
 
-export function signatureHelp(getSignatureHelpAsync: typeof dotnet.getSignatureHelpAsync) {
+export function signatureHelp(getSignatureHelpAsync: typeof dotnet.getSignatureHelpAsync, accessibilityLabels: SignatureAccessibilityLabels) {
     return [
         signatureState,
-        signaturePlugin.of(getSignatureHelpAsync)
+        signaturePlugin.of({
+            getSignatureHelpAsync,
+            accessibilityLabels
+        })
     ] as const;
 }

@@ -13,7 +13,8 @@
     import { vscodeKeymap } from "@replit/codemirror-vscode-keymap";
     import { vscodeDark, vscodeLight } from "../helpers/theme";
 
-    const { language, readonly, lintGutter: lintGutterProp, keymap: keymapProp, linter, signature: signatureProp, roslynTooltip, roslynCompletion } = defineProps<{
+    const { ariaLabel = '', language, readonly, lintGutter: lintGutterProp, keymap: keymapProp, linter, signature: signatureProp, roslynTooltip, roslynCompletion } = defineProps<{
+        ariaLabel?: string;
         language?: lang;
         readonly?: boolean;
         lintGutter?: boolean;
@@ -32,12 +33,20 @@
     };
 
     let changed = false;
+    const ariaLabelSet = new Compartment();
     const languageSet = new Compartment();
     const readonlySet = new Compartment();
     const lintGutterSet = new Compartment();
     const linterSet = new Compartment();
     const keymapSet = new Compartment();
     const empty: Extension = [];
+    watch(
+        () => ariaLabel,
+        (newValue, oldValue) => {
+            if (newValue !== oldValue) {
+                editor!.dispatch({ effects: ariaLabelSet.reconfigure(EditorView.contentAttributes.of({ "aria-label": newValue })) });
+            }
+        });
     watch(
         () => language,
         async (newValue, oldValue) => {
@@ -169,9 +178,7 @@
         return true;
     }
 
-    const emit = defineEmits<{
-        change: [update: ViewUpdate]
-    }>();
+    const emit = defineEmits<{ change: [update: ViewUpdate] }>();
     export type ChangeHandler = (update: ViewUpdate) => void;
 
     const root = useTemplateRef("root");
@@ -200,6 +207,7 @@
                 basicSetup,
                 getTheme(),
                 changedSet,
+                ariaLabelSet.of(EditorView.contentAttributes.of({ "aria-label": ariaLabel })),
                 keymap.of(vscodeKeymap),
                 indentUnit.of("    "),
                 keymapSet.of(keymapProp || empty),
@@ -491,6 +499,9 @@
                             background: none;
                             border: none;
                             padding: 0;
+                            display: inline-flex;
+                            align-items: center;
+                            justify-content: center;
 
                             &.left {
                                 margin: -1px 3px 0 -5px;
@@ -574,7 +585,7 @@
                             background: theme.themed($combobox-item-background-disabled);
                         }
 
-                        &[aria-selected]{
+                        &[aria-selected] {
                             &:not(:disabled) {
                                 color: theme.themed($combobox-item-foreground-selected);
                                 background: theme.themed($combobox-item-background-selected);

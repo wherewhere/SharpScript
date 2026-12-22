@@ -8,11 +8,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="IgnoresAccessChecksToGenerator" Version="1.0.0">
+    <PackageReference Include="IgnoresAccessChecksToGenerator" Version="2.0.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Features" Version="5.15.0-1.26616.117" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Features" Version="5.16.0-1.26621.108" />
   </ItemGroup>
 
   <ItemGroup>

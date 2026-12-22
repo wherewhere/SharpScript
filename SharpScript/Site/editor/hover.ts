@@ -13,12 +13,14 @@ export function createTooltip(getInfoTipAsync: typeof dotnet.getInfoTipAsync, op
             create() {
                 const dom = document.createElement("div")
                 dom.classList.add("mirrorsharp-infotip");
+                dom.role = "tooltip";
                 tooltip.sections.forEach((section, index) => {
                     const element = document.createElement("div");
                     element.className = "mirrorsharp-parts-section";
                     if (index === 0) {
                         const icon = document.createElement("span");
                         icon.classList.add("cm-completionIcon", `cm-completionIcon-${mapTextTagsToType(tooltip.tags)}`);
+                        icon.ariaHidden = "true";
                         element.appendChild(icon);
                     }
                     renderPartsTo(element, section.taggedParts, false);

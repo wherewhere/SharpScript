@@ -1,6 +1,7 @@
 <template>
-    <li :class="{ collapsed, leaf }">
-        <span :class="['ast-item-wrap', `ast-item-${item.type}`, 'clickable']" @click="onclick">
+    <li :class="{ collapsed, leaf }" role="treeitem" tabindex="0" :aria-label="accessibleName"
+        :aria-expanded="leaf ? undefined : !collapsed" @click.prevent.stop="onclick" @keydown="onkeydown">
+        <span :class="['ast-item-wrap', `ast-item-${item.type}`, 'clickable']" aria-hidden="true">
             <span v-if="!leaf" class="expand-collapse-chevron clickable">
                 <ChevronRight12Regular class="collapsed-glyph" />
                 <ChevronDown12Regular class="expanded-glyph" />
@@ -10,7 +11,7 @@
             <span v-if="item.value" class="ast-inline-value" v-html="renderValue(item.value, item.type)"></span>
             <span class="ast-item-kind">{{ item.kind }}</span>
         </span>
-        <ol v-if="!leaf" v-show="!collapsed">
+        <ol v-if="!leaf" v-show="!collapsed" role="group">
             <SyntaxTreeItem v-for="child in item.children" :item="child" />
         </ol>
     </li>
@@ -23,12 +24,20 @@
     import ChevronRight12Regular from "@fluentui/svg-icons/icons/chevron_right_12_regular.svg?component";
     import ChevronDown12Regular from "@fluentui/svg-icons/icons/chevron_down_12_regular.svg?component";
 
-    const { item } = defineProps<{
-        item: T;
-    }>();
+    const { item } = defineProps<{ item: T; }>();
 
     const collapsed = shallowRef(true);
     const leaf = computed(() => !item.children?.length);
+    const accessibleName = computed(() => {
+        let result = '';
+        if (item.property) {
+            result += `${item.property}: `;
+        }
+        if (item.value) {
+            result += item.value;
+        }
+        return result + item.kind;
+    });
 
     function escapeCommon(value: string) {
         return value
@@ -48,11 +57,68 @@
         else { return escapeCommon(value); }
     }
 
-    function onclick(event: PointerEvent) {
+    function onclick(event: MouseEvent) {
+        if (!leaf.value) {
+            collapsed.value = !collapsed.value;
+        }
+    }
+
+    function getTreeItems(element: HTMLElement) {
+        const tree = element.closest("[role='tree']");
+        return tree
+            ? (Array.prototype as HTMLElement[]).filter.call(
+                tree.querySelectorAll<HTMLElement>("[role='treeitem']"),
+                Boolean)
+            : [];
+    }
+
+    function onkeydown(event: KeyboardEvent) {
+        const element = event.currentTarget as HTMLElement;
+        const items = getTreeItems(element);
+        const index = items.indexOf(element);
+        let target: HTMLElement | undefined | null;
+
+        switch (event.key) {
+            case "Enter":
+            case ' ':
+                if (!leaf.value) {
+                    collapsed.value = !collapsed.value;
+                }
+                break;
+            case "ArrowDown":
+                target = items[index + 1];
+                break;
+            case "ArrowUp":
+                target = items[index - 1];
+                break;
+            case "Home":
+                target = items[0];
+                break;
+            case "End":
+                target = items[items.length - 1];
+                break;
+            case "ArrowRight":
+                if (!leaf.value) {
+                    if (collapsed.value) {
+                        collapsed.value = false;
+                    } else {
+                        target = element.querySelector<HTMLElement>(":scope>[role='group']>[role='treeitem']");
+                    }
+                }
+                break;
+            case "ArrowLeft":
+                if (!leaf.value && !collapsed.value) {
+                    collapsed.value = true;
+                } else {
+                    target = element.parentElement?.closest<HTMLElement>("[role='treeitem']");
+                }
+                break;
+            default:
+                return;
+        }
         event.preventDefault();
-        const target = event.target;
-        if (target instanceof HTMLSpanElement && !target.classList.contains("clickable")) { return; }
-        collapsed.value = !collapsed.value;
+        event.stopPropagation();
+        target?.focus();
     }
 </script>
 
@@ -73,6 +139,19 @@
     li {
         list-style: none;
         cursor: auto;
+
+        &:focus-visible {
+            outline: none;
+
+            >.ast-item-wrap {
+                outline: 2px solid;
+                outline-offset: -2px;
+
+                @include theme.auto-theme {
+                    outline-color: theme.themed(colors.$focus-stroke-color-outer);
+                }
+            }
+        }
 
         .expand-collapse-chevron {
             width: 20px;

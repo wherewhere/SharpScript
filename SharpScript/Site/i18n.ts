@@ -22,6 +22,22 @@ export default createI18n({
     messages: {
         "en-US": {
             description: ".NET language playground on WASM",
+            accessibility: {
+                inputToolbar: "Input controls",
+                outputToolbar: "Output controls",
+                inputEditor: "Source code editor",
+                outputEditor: "Generated code editor",
+                consoleOutput: "Program output",
+                diagnostics: "Compilation diagnostics",
+                severity: "Severity",
+                clearOutput: "Clear program output. Errors: {0}. Warnings: {1}",
+                resizePanels: "Resize editor panels",
+                status: "Compiler status",
+                signatureHelp: "Signature help",
+                previousSignature: "Previous signature",
+                nextSignature: "Next signature",
+                signaturePosition: "Signature {0} of {1}"
+            },
             input: {
                 language: {
                     title: "Change Language",
@@ -90,6 +106,22 @@ export default createI18n({
         },
         "zh-CN": {
             description: ".NET 语言在线编译器",
+            accessibility: {
+                inputToolbar: "输入控件",
+                outputToolbar: "输出控件",
+                inputEditor: "源代码编辑器",
+                outputEditor: "生成代码编辑器",
+                consoleOutput: "程序输出",
+                diagnostics: "编译诊断",
+                severity: "严重性",
+                clearOutput: "清除程序输出。错误：{0}。警告：{1}",
+                resizePanels: "调整编辑器面板大小",
+                status: "编译器状态",
+                signatureHelp: "签名帮助",
+                previousSignature: "上一个签名",
+                nextSignature: "下一个签名",
+                signaturePosition: "第 {0} 个签名，共 {1} 个"
+            },
             input: {
                 language: {
                     title: "选择语言",
