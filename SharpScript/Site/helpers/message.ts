@@ -1,45 +1,38 @@
-import { computed, readonly, shallowRef } from "vue";
+import { readonly, shallowRef } from "vue";
 
 export function useMessage() {
     let persistent = '';
     const message = shallowRef(persistent);
     const scopes: { id: symbol, text: string }[] = [];
+    const loading = shallowRef(false);
 
-    async function runWithMessage<T>(text: string, action: () => T | PromiseLike<T>) {
+    async function runWithMessage<T>(text: string, action: (setPersistent: (text: string) => void) => T | PromiseLike<T>) {
         const id = Symbol();
-        scopes.push({ id, text });
-        message.value = text;
         try {
-            return await action();
+            scopes.push({ id, text });
+            message.value = text;
+            loading.value = true;
+            return await action(text => persistent = text);
         }
         finally {
             const index = scopes.findIndex(x => x.id === id);
             if (index >= 0) {
                 scopes.splice(index, 1);
                 const last = scopes[scopes.length - 1];
-                message.value = last ? last.text : persistent;
+                if (last) {
+                    message.value = last.text;
+                }
+                else {
+                    message.value = persistent;
+                    loading.value = false;
+                }
             }
-        }
-    }
-
-    function setPersistent(text: string) {
-        persistent = text;
-        if (!scopes.length) {
-            message.value = text;
         }
     }
 
     return {
         message: readonly(message),
-        runWithMessage,
-        setPersistent
+        loading: readonly(loading),
+        runWithMessage
     };
-}
-
-export function useLoading() {
-    const count = shallowRef(0);
-    return computed({
-        get: () => count.value > 0,
-        set: (value: boolean) => value ? count.value++ : count.value--
-    });
 }

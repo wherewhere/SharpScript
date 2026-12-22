@@ -164,7 +164,7 @@
     import { setTimeoutAsync } from "./helpers/utils";
     import { shareCurrentUrlAsync } from "./helpers/share";
     import { inputSchema, outputSchema } from "./helpers/schema";
-    import { useLoading, useMessage } from "./helpers/message.ts";
+    import { useMessage } from "./helpers/message.ts";
     import { keywords } from "./package.json";
     import AsyncLock from "async-lock";
     import ComboBox from "./components/ComboBox.vue";
@@ -230,7 +230,6 @@
     const output = shallowRef<"Run" | "CSharp" | "IL" | "SyntaxTree">("Run");
     const outputLanguages = ref<readonly string[]>([]);
     const outputLanguage = shallowRef<string | undefined>("CSharp1");
-    const loading = useLoading();
     const results = ref<{
         decompiled?: string,
         outputs: readonly string[]
@@ -241,166 +240,156 @@
     const isSyntaxTree = computed(() => output.value === "SyntaxTree");
     const isDecompile = computed(() => !isRun.value && !isSyntaxTree.value);
 
-    const { message, runWithMessage, setPersistent } = useMessage();
+    const { message, loading, runWithMessage } = useMessage();
 
     let dotnet: DotNetWorker | undefined;
     watch(
         language,
-        async (newValue, oldValue) => {
+        (newValue, oldValue) => {
             if (newValue !== oldValue) {
-                try {
-                    loading.value = true;
-                    await runWithMessage(t("message.changingLanguage"), async () => {
-                        if (code.value === getDefaultCode(oldValue)) {
-                            code.value = getDefaultCode(newValue);
-                        }
-                        const isIL = newValue === "IL" || newValue === "CIL";
-                        await (isIL ? initDotNetAsync() : initCompilerAsync());
-                        await dotnet!.setLanguageTypeAsync(newValue);
-                        await dotnet!.setInputLanguageVersionAsync(inputLanguage.value);
-                        let currentInputLanguage;
-                        [inputLanguages.value, currentInputLanguage] = await Promise.all([
-                            dotnet!.getInputLanguageVersionsAsync(),
-                            dotnet!.getInputLanguageVersionAsync()
-                        ]);
-                        if (currentInputLanguage) {
-                            inputLanguage.value = currentInputLanguage;
-                        }
-                        if (output.value === "SyntaxTree") {
-                            if (isIL) {
-                                syntaxTree.value = undefined;
+                return runWithMessage(
+                    t("message.changingLanguage"),
+                    async (setPersistent) => {
+                        try {
+                            if (code.value === getDefaultCode(oldValue)) {
+                                code.value = getDefaultCode(newValue);
                             }
-                            else {
-                                await Promise.all([
-                                    updateSyntaxTreeAsync(),
-                                    initLinterAsync()
-                                ]);
+                            const isIL = newValue === "IL" || newValue === "CIL";
+                            await (isIL ? initDotNetAsync() : initCompilerAsync());
+                            await dotnet!.setLanguageTypeAsync(newValue);
+                            await dotnet!.setInputLanguageVersionAsync(inputLanguage.value);
+                            let currentInputLanguage;
+                            [inputLanguages.value, currentInputLanguage] = await Promise.all([
+                                dotnet!.getInputLanguageVersionsAsync(),
+                                dotnet!.getInputLanguageVersionAsync()
+                            ]);
+                            if (currentInputLanguage) {
+                                inputLanguage.value = currentInputLanguage;
                             }
+                            if (output.value === "SyntaxTree") {
+                                if (isIL) {
+                                    syntaxTree.value = undefined;
+                                }
+                                else {
+                                    await Promise.all([
+                                        updateSyntaxTreeAsync(),
+                                        initLinterAsync()
+                                    ]);
+                                }
+                            }
+                        }
+                        catch (e: any) {
+                            setPersistent(t("message.error", e?.message || `${e}`));
+                            console.error(e);
                         }
                     });
-                }
-                catch (e: any) {
-                    setPersistent(t("message.error", e?.message || `${e}`));
-                    console.error(e);
-                }
-                finally {
-                    loading.value = false;
-                }
             }
         }
     )
     watch(
         inputLanguage,
-        async (newValue, oldValue) => {
+        (newValue, oldValue) => {
             if (newValue !== oldValue) {
-                try {
-                    loading.value = true;
-                    await runWithMessage(t("message.changingVersion"), async () => {
-                        await initDotNetAsync();
-                        await dotnet!.setInputLanguageVersionAsync(newValue);
+                return runWithMessage(
+                    t("message.changingVersion"),
+                    async (setPersistent) => {
+                        try {
+                            await initDotNetAsync();
+                            await dotnet!.setInputLanguageVersionAsync(newValue);
+                        }
+                        catch (e: any) {
+                            setPersistent(t("message.error", e?.message || `${e}`));
+                            console.error(e);
+                        }
                     });
-                }
-                catch (e: any) {
-                    setPersistent(t("message.error", e?.message || `${e}`));
-                    console.error(e);
-                }
-                finally {
-                    loading.value = false;
-                }
             }
         }
     );
     watch(
         isScript,
-        async (newValue, oldValue) => {
+        (newValue, oldValue) => {
             if (newValue !== oldValue) {
-                try {
-                    loading.value = true;
-                    await runWithMessage(t("message.changingOutput"), async () => {
-                        await initDotNetAsync();
-                        await dotnet!.setSourceCodeKind(newValue ? "Script" : "Regular");
+                return runWithMessage(
+                    t("message.changingOutput"),
+                    async (setPersistent) => {
+                        try {
+                            await initDotNetAsync();
+                            await dotnet!.setSourceCodeKind(newValue ? "Script" : "Regular");
+                        }
+                        catch (e: any) {
+                            setPersistent(t("message.error", e?.message || `${e}`));
+                            console.error(e);
+                        }
                     });
-                }
-                catch (e: any) {
-                    setPersistent(t("message.error", e?.message || `${e}`));
-                    console.error(e);
-                }
-                finally {
-                    loading.value = false;
-                }
             }
         }
     );
     watch(
         output,
-        async (newValue, oldValue) => {
+        (newValue, oldValue) => {
             if (newValue !== oldValue) {
-                try {
-                    loading.value = true;
-                    await runWithMessage(t("message.changingOutput"), async () => {
-                        await initDotNetAsync();
-                        if (newValue === "SyntaxTree") {
-                            outputLanguages.value = [];
-                            if (isIL.value) {
-                                syntaxTree.value = undefined;
+                return runWithMessage(
+                    t("message.changingOutput"),
+                    async (setPersistent) => {
+                        try {
+                            await initDotNetAsync();
+                            if (newValue === "SyntaxTree") {
+                                outputLanguages.value = [];
+                                if (isIL.value) {
+                                    syntaxTree.value = undefined;
+                                }
+                                else {
+                                    await Promise.all([
+                                        updateSyntaxTreeAsync(),
+                                        initLinterAsync()
+                                    ]);
+                                }
                             }
                             else {
-                                await Promise.all([
-                                    updateSyntaxTreeAsync(),
-                                    initLinterAsync()
+                                await dotnet!.setOutputTypeAsync(newValue);
+                                await dotnet!.setOutputLanguageVersionAsync(outputLanguage.value);
+                                let currentOutputLanguage;
+                                [outputLanguages.value, currentOutputLanguage] = await Promise.all([
+                                    dotnet!.getOutputLanguageVersionsAsync(),
+                                    dotnet!.getOutputLanguageVersionAsync()
                                 ]);
+                                if (currentOutputLanguage) {
+                                    outputLanguage.value = currentOutputLanguage;
+                                }
                             }
                         }
-                        else {
-                            await dotnet!.setOutputTypeAsync(newValue);
-                            await dotnet!.setOutputLanguageVersionAsync(outputLanguage.value);
-                            let currentOutputLanguage;
-                            [outputLanguages.value, currentOutputLanguage] = await Promise.all([
-                                dotnet!.getOutputLanguageVersionsAsync(),
-                                dotnet!.getOutputLanguageVersionAsync()
-                            ]);
-                            if (currentOutputLanguage) {
-                                outputLanguage.value = currentOutputLanguage;
-                            }
+                        catch (e: any) {
+                            setPersistent(t("message.error", e?.message || `${e}`));
+                            console.error(e);
                         }
                     });
-                }
-                catch (e: any) {
-                    setPersistent(t("message.error", e?.message || `${e}`));
-                    console.error(e);
-                }
-                finally {
-                    loading.value = false;
-                }
             }
         }
     );
     watch(
         outputLanguage,
-        async (newValue, oldValue) => {
+        (newValue, oldValue) => {
             if (newValue !== oldValue) {
-                try {
-                    loading.value = true;
-                    await runWithMessage(t("message.changingVersion"), async () => {
-                        await initDotNetAsync();
-                        await dotnet!.setOutputLanguageVersionAsync(newValue);
+                return runWithMessage(
+                    t("message.changingVersion"),
+                    async (setPersistent) => {
+                        try {
+                            await initDotNetAsync();
+                            await dotnet!.setOutputLanguageVersionAsync(newValue);
+                        }
+                        catch (e: any) {
+                            setPersistent(t("message.error", e?.message || `${e}`));
+                            console.error(e);
+                        }
                     });
-                }
-                catch (e: any) {
-                    setPersistent(t("message.error", e?.message || `${e}`));
-                    console.error(e);
-                }
-                finally {
-                    loading.value = false;
-                }
             }
         }
     );
     watch(
         () => results.value.decompiled,
-        async (newValue, oldValue) => {
+        (newValue, oldValue) => {
             if (newValue !== oldValue && output.value === "CSharp") {
-                setCSharpInfoTipLiteAsync(newValue ?? '');
+                return setCSharpInfoTipLiteAsync(newValue ?? '');
             }
         }
     )
@@ -416,9 +405,9 @@
 
     let changeList: TextChanges[] = [];
     const locker = new AsyncLock();
-    async function applyChangesAsync() {
+    function applyChangesAsync() {
         if (changeList.length) {
-            await locker.acquire("applyChanges", async () => {
+            return locker.acquire("applyChanges", async () => {
                 if (changeList.length) {
                     const temp = changeList;
                     changeList = [];
@@ -466,62 +455,57 @@
         };
     }
 
-    async function processAsync() {
-        if (loading.value) {
-            return {
-                diagnostics: [createDiagnostic("Already handling a request.", "Error")],
-                outputs: []
-            };
-        }
-        try {
-            loading.value = true;
-            return await runWithMessage(t("message.compiling"), async () => {
-                setSettings();
-                await (isIL.value ? initDotNetAsync() : initCompilerAsync());
-                await initEditerAsync();
-                await applyChangesAsync();
-                await nextTick();
-                const result = await dotnet!.processAsync();
-                results.value = result;
-                diagnostics.value = {
-                    errors: [],
-                    warnings: [],
-                    infos: []
-                };
-                result.diagnostics.forEach(diagnostic => {
-                    switch (diagnostic.severity) {
-                        case "Error":
-                            diagnostics.value.errors.push(diagnostic);
-                            break;
-                        case "Warning":
-                            diagnostics.value.warnings.push(diagnostic);
-                            break;
-                        case "Info":
-                        case "Hidden":
-                        default:
-                            if (!diagnostic.tags.some(x => x.startsWith("EnforceOnBuild"))) {
-                                diagnostics.value.infos.push(diagnostic);
-                            }
-                            break;
-                    }
-                });
-                return result;
+    function processAsync() {
+        return loading.value ? {
+            diagnostics: [createDiagnostic("Already handling a request.", "Error")],
+            outputs: []
+        } : runWithMessage(
+            t("message.compiling"),
+            async (setPersistent) => {
+                try {
+                    setSettings();
+                    await (isIL.value ? initDotNetAsync() : initCompilerAsync());
+                    await initEditerAsync();
+                    await applyChangesAsync();
+                    await nextTick();
+                    const result = await dotnet!.processAsync();
+                    results.value = result;
+                    diagnostics.value = {
+                        errors: [],
+                        warnings: [],
+                        infos: []
+                    };
+                    result.diagnostics.forEach(diagnostic => {
+                        switch (diagnostic.severity) {
+                            case "Error":
+                                diagnostics.value.errors.push(diagnostic);
+                                break;
+                            case "Warning":
+                                diagnostics.value.warnings.push(diagnostic);
+                                break;
+                            case "Info":
+                            case "Hidden":
+                            default:
+                                if (!diagnostic.tags.some(x => x.startsWith("EnforceOnBuild"))) {
+                                    diagnostics.value.infos.push(diagnostic);
+                                }
+                                break;
+                        }
+                    });
+                    return result;
+                }
+                catch (e: any) {
+                    const mesg = e?.message || `${e}`;
+                    setPersistent(t("message.error", mesg));
+                    const diagnostic = createDiagnostic(mesg, "Error");
+                    diagnostics.value.errors.push(diagnostic);
+                    console.error(e);
+                    return {
+                        diagnostics: [diagnostic],
+                        outputs: []
+                    };
+                }
             });
-        }
-        catch (e: any) {
-            const mesg = e?.message || `${e}`;
-            setPersistent(t("message.error", mesg));
-            const diagnostic = createDiagnostic(mesg, "Error");
-            diagnostics.value.errors.push(diagnostic);
-            console.error(e);
-            return {
-                diagnostics: [diagnostic],
-                outputs: []
-            };
-        }
-        finally {
-            loading.value = false;
-        }
     }
 
     async function getDiagnosticsAsync() {
@@ -622,41 +606,30 @@
     }
 
     const editor = useTemplateRef("editor");
-    async function formatEditorAsync() {
-        try {
-            loading.value = true;
-            await runWithMessage(t("message.formatting"),
-                () => formatAsync(editor.value!.editor!, isIL, formatCodeAsync));
-        }
-        catch (e) {
-            console.warn(e);
-        }
-        finally {
-            loading.value = false;
-        }
+    function formatEditorAsync() {
+        return runWithMessage(t("message.formatting"),
+            () => formatAsync(editor.value!.editor!, isIL, formatCodeAsync).catch(console.warn));
     }
 
-    async function downloadAssemblyAsync() {
-        try {
-            loading.value = true;
-            await runWithMessage(t("message.compiling"), async () => {
-                await applyChangesAsync();
-                const href = await dotnet!.getAssemblyLinkAsync();
-                if (href) {
-                    const link = document.createElement('a');
-                    link.href = href;
-                    link.download = "SharpScript.zip";
-                    link.click();
+    function downloadAssemblyAsync() {
+        return runWithMessage(
+            t("message.compiling"),
+            async (setPersistent) => {
+                try {
+                    await applyChangesAsync();
+                    const href = await dotnet!.getAssemblyLinkAsync();
+                    if (href) {
+                        const link = document.createElement('a');
+                        link.href = href;
+                        link.download = "SharpScript.zip";
+                        link.click();
+                    }
+                }
+                catch (e: any) {
+                    setPersistent(t("message.error", e?.message || `${e}`));
+                    console.error(e);
                 }
             });
-        }
-        catch (e: any) {
-            setPersistent(t("message.error", e?.message || `${e}`));
-            console.error(e);
-        }
-        finally {
-            loading.value = false;
-        }
     }
 
     let astRequest = 0;
@@ -671,28 +644,24 @@
         }
     }
 
-    async function initLinterAsync() {
-        try {
-            loading.value = true;
-            await runWithMessage(t("message.initLinter"), async () => {
+    function initLinterAsync() {
+        return runWithMessage(t("message.initLinter"), async () => {
+            try {
                 await (isIL.value ? initDotNetAsync() : initCompilerAsync());
                 await initEditerAsync();
-            });
-        }
-        catch (e) {
-            console.warn(e);
-        }
-        finally {
-            loading.value = false;
-        }
+            }
+            catch (e) {
+                console.warn(e);
+            }
+        });
     }
 
     const isInitDotnet = shallowRef(false);
     let noWorker = false;
-    async function initDotNetAsync() {
+    function initDotNetAsync() {
         if (!isInitDotnet.value) {
-            await runWithMessage(t("message.loadingDotnet"), async () => {
-                await locker.acquire("initDotNet", async () => {
+            return runWithMessage(t("message.loadingDotnet"), () =>
+                locker.acquire("initDotNet", async () => {
                     if (!isInitDotnet.value) {
                         if (noWorker) {
                             dotnet!.init();
@@ -704,15 +673,15 @@
                         await dotnet!.startAsync();
                         isInitDotnet.value = true;
                     }
-                });
-            });
+                })
+            );
         }
     }
 
     let isInitCompiler = false;
-    async function initCompilerAsync() {
+    function initCompilerAsync() {
         if (!isInitCompiler) {
-            await locker.acquire("initCompiler", async () => {
+            return locker.acquire("initCompiler", async () => {
                 if (!isInitCompiler) {
                     await initDotNetAsync();
                     await runWithMessage(t("message.downloadReferences"), async () => {
