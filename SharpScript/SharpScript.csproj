@@ -9,16 +9,17 @@
     <Nullable>enable</Nullable>
     <PublishTrimmed>false</PublishTrimmed>
     <RunNPMCompilation>true</RunNPMCompilation>
+    <StaticWebAssetSpaFallbackEnabled>true</StaticWebAssetSpaFallbackEnabled>
     <TargetFramework>net11.0-browser</TargetFramework>
     <UseMonoRuntime>false</UseMonoRuntime>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="ICSharpCode.Decompiler" Version="11.3.0.10298" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.0" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Gateway" Version="11.0.1" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.1" />
     <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic.Features" Version="5.16.0-1.26621.108" />
-    <PackageReference Include="Microsoft.DotNet.ILAssembler" Version="11.0.0-build.12.1" />
+    <PackageReference Include="Microsoft.DotNet.ILAssembler" Version="11.0.0-build.13.1" />
     <PackageReference Include="Mobius.ILasm" Version="0.1.0" />
     <PackageReference Include="System.Security.Permissions" Version="11.0.1" />
   </ItemGroup>
@@ -26,11 +27,6 @@
   <ItemGroup>
     <Reference Include="$(NetCoreRoot)\sdk\$(NETCoreSdkVersion)\Sdks\Microsoft.NET.Sdk\analyzers\*.dll" Aliases="Analyzers" />
     <Reference Include="$(NetCoreTargetingPackRoot)\Microsoft.NETCore.App.Ref\$(BundledNETCoreAppPackageVersion)\analyzers\dotnet\cs\*.dll" Aliases="AnalyzersCSharp" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Compile Remove="Properties\PatchCoreLib.targets.cs" />
-    <None Include="Properties\PatchCoreLib.targets.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -58,7 +54,5 @@
       </Content>
     </ItemGroup>
   </Target>
-
-  <Import Project="Properties\PatchCoreLib.targets" />
 
 </Project>

@@ -33,9 +33,9 @@
                     </div>
                 </div>
                 <CodeMirror class="editor" v-model:value="code" :language="getLauguage()" :readonly="loading"
-                            :aria-label="t('accessibility.inputEditor')" :lint-gutter="lintGutter" :linter="linter"
-                            :keymap="keymapProp" :signature="signature" ref="editor" :roslyn-tooltip="roslynTooltip.input"
-                            :roslyn-completion="roslynCompletion" @change="onChange" />
+                            :lint-gutter="lintGutter" :linter="linter" :keymap="keymapProp" :signature="signature" ref="editor"
+                            :roslyn-tooltip="roslynTooltip.input" :roslyn-completion="roslynCompletion" @change="onChange"
+                            :content-attrs="{ 'aria-label': t('accessibility.inputEditor'), 'aria-description': t('accessibility.editorDescription') }" />
             </template>
             <template #panel2>
                 <div class="toolbar" role="toolbar" :aria-label="t('accessibility.outputToolbar')">
@@ -81,9 +81,9 @@
                 </div>
                 <div class="editor">
                     <CodeMirror v-if="isDecompile && results.decompiled && !diagnostics.errors.length"
-                                :aria-label="t('accessibility.outputEditor')" v-model:value="results.decompiled"
-                                :language="getOutputLanguage()" :roslyn-tooltip="roslynTooltip.output" :readonly="true"
-                                style="flex: 1;" />
+                                v-model:value="results.decompiled" :language="getOutputLanguage()"
+                                :roslyn-tooltip="roslynTooltip.output" :readonly="true" style="flex: 1;"
+                                :content-attrs="{ 'aria-label': t('accessibility.outputEditor'), 'aria-description': t('accessibility.editorDescription') }" />
                     <div class="output" v-else>
                         <ol class="syntax-tree" v-if="isSyntaxTree && syntaxTree" role="tree"
                             :aria-label="t('output.language.syntaxTree')">
@@ -122,10 +122,9 @@
                 <Alert16Regular style="fill: currentColor; margin: 3px 4px -3px 0;" aria-hidden="true" />
                 <span>{{ message }}</span>
             </div>
-            <div style="height: 20px;" role="button" tabindex="0"
+            <div style="height: 20px; border-radius: 2px;" role="button" tabindex="0"
                  :aria-label="t('accessibility.clearOutput', [diagnostics.errors.length, diagnostics.warnings.length])"
-                 @dblclick="() => results = { outputs: [] }" @keydown.enter="results = { outputs: [] }"
-                 @keydown.space.prevent="results = { outputs: [] }">
+                 @dblclick="resetResults" @keydown.enter="resetResults" @keydown.space.prevent="resetResults">
                 <span :title="t('status.errors', [diagnostics.errors.length])">
                     <DismissCircle16Regular style="fill: currentColor; margin: 3px 0 -3px 0;" aria-hidden="true" />
                     <span style="margin: 0 0 0 4px;">{{ diagnostics.errors.length }}</span>
@@ -236,6 +235,7 @@
         decompiled?: string,
         outputs: readonly string[]
     }>({ outputs: [] });
+    function resetResults() { results.value = { outputs: [] }; }
 
     const isRun = computed(() => output.value === "Run");
     const isSyntaxTree = computed(() => output.value === "SyntaxTree");

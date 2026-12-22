@@ -13,8 +13,8 @@
     import { vscodeKeymap } from "@replit/codemirror-vscode-keymap";
     import { vscodeDark, vscodeLight } from "../helpers/theme";
 
-    const { ariaLabel = '', language, readonly, lintGutter: lintGutterProp, keymap: keymapProp, linter, signature: signatureProp, roslynTooltip, roslynCompletion } = defineProps<{
-        ariaLabel?: string;
+    const { contentAttrs = {}, language, readonly, lintGutter: lintGutterProp, keymap: keymapProp, linter, signature: signatureProp, roslynTooltip, roslynCompletion } = defineProps<{
+        contentAttrs?: Record<string, string>;
         language?: lang;
         readonly?: boolean;
         lintGutter?: boolean;
@@ -41,10 +41,10 @@
     const keymapSet = new Compartment();
     const empty: Extension = [];
     watch(
-        () => ariaLabel,
+        () => contentAttrs,
         (newValue, oldValue) => {
             if (newValue !== oldValue) {
-                editor!.dispatch({ effects: ariaLabelSet.reconfigure(EditorView.contentAttributes.of({ "aria-label": newValue })) });
+                editor!.dispatch({ effects: ariaLabelSet.reconfigure(EditorView.contentAttributes.of(newValue)) });
             }
         });
     watch(
@@ -207,7 +207,7 @@
                 basicSetup,
                 getTheme(),
                 changedSet,
-                ariaLabelSet.of(EditorView.contentAttributes.of({ "aria-label": ariaLabel })),
+                ariaLabelSet.of(EditorView.contentAttributes.of(contentAttrs)),
                 keymap.of(vscodeKeymap),
                 indentUnit.of("    "),
                 keymapSet.of(keymapProp || empty),

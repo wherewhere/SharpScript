@@ -34,7 +34,9 @@ const features = [
     "InterceptorsNamespaces",
     "noRefSafetyRulesAttribute",
     "disable-length-based-switch",
-    "experimental-data-section-string-literals"
+    "use-global-cache",
+    "experimental-data-section-string-literals",
+    "type-parameter-inference-from-constraints"
 ] as const;
 
 export function getCustomCompletionAsync(isIL: ComputedRef<boolean>, fingerprinting: Fingerprinting) {
