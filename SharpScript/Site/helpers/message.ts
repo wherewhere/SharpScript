@@ -1,4 +1,4 @@
-import { readonly, shallowRef } from "vue";
+import { computed, readonly, shallowRef } from "vue";
 
 export function useMessage() {
     let persistent = '';
@@ -34,4 +34,12 @@ export function useMessage() {
         runWithMessage,
         setPersistent
     };
+}
+
+export function useLoading() {
+    const count = shallowRef(0);
+    return computed({
+        get: () => count.value > 0,
+        set: (value: boolean) => value ? count.value++ : count.value--
+    });
 }

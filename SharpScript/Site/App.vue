@@ -164,7 +164,7 @@
     import { setTimeoutAsync } from "./helpers/utils";
     import { shareCurrentUrlAsync } from "./helpers/share";
     import { inputSchema, outputSchema } from "./helpers/schema";
-    import { useMessage } from "./helpers/message.ts";
+    import { useLoading, useMessage } from "./helpers/message.ts";
     import { keywords } from "./package.json";
     import AsyncLock from "async-lock";
     import ComboBox from "./components/ComboBox.vue";
@@ -230,7 +230,7 @@
     const output = shallowRef<"Run" | "CSharp" | "IL" | "SyntaxTree">("Run");
     const outputLanguages = ref<readonly string[]>([]);
     const outputLanguage = shallowRef<string | undefined>("CSharp1");
-    const loading = shallowRef(false);
+    const loading = useLoading();
     const results = ref<{
         decompiled?: string,
         outputs: readonly string[]
