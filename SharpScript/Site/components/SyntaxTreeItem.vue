@@ -1,6 +1,6 @@
 <template>
     <li :class="{ collapsed, leaf }" role="treeitem" tabindex="0" :aria-label="accessibleName"
-        :aria-expanded="leaf ? undefined : !collapsed" @click.prevent.stop="onclick" @keydown="onkeydown">
+        :aria-expanded="leaf ? undefined : !collapsed" @click.stop="onclick" @keydown="onkeydown">
         <span :class="['ast-item-wrap', `ast-item-${item.type}`, 'clickable']" aria-hidden="true">
             <span v-if="!leaf" class="expand-collapse-chevron clickable">
                 <ChevronRight12Regular class="collapsed-glyph" />

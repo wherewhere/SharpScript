@@ -31,6 +31,7 @@
 <style lang="scss" scoped>
     @use "../styles/theme";
     @use "../styles/colors";
+    @use "../styles/animated/down";
 
     $combobox-dropdown-glyph-foreground: colors.$text-fill-color-secondary;
     $combobox-dropdown-glyph-foreground-disabled: colors.$text-fill-color-disabled;
@@ -60,10 +61,15 @@
                 top: calc(50% - 6px);
                 fill: currentColor;
                 pointer-events: none;
+                @include down.normal;
 
                 @include theme.auto-theme {
                     color: theme.themed($combobox-dropdown-glyph-foreground);
                 }
+            }
+
+            &:not(:disabled):active+.drop-down-glyph {
+                @include down.pressed;
             }
 
             @supports (appearance: base-select) {

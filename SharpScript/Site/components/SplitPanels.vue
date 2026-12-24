@@ -164,31 +164,24 @@
     }
 
     function keydown(event: KeyboardEvent) {
-        const decreaseKey = direction === "row" ? "ArrowLeft" : "ArrowUp";
-        const increaseKey = direction === "row" ? "ArrowRight" : "ArrowDown";
-        const step = event.shiftKey ? 10 : 2;
-
+        const isRow = direction === "row";
         switch (event.key) {
-            case decreaseKey:
-                event.preventDefault();
-                resizeToPercent(separatorValue.value - step);
+            case (isRow ? "ArrowLeft" : "ArrowUp"):
+                resizeToPercent(separatorValue.value - (event.shiftKey ? 10 : 2));
                 break;
-            case increaseKey:
-                event.preventDefault();
-                resizeToPercent(separatorValue.value + step);
+            case (isRow ? "ArrowRight" : "ArrowDown"):
+                resizeToPercent(separatorValue.value + (event.shiftKey ? 10 : 2));
                 break;
             case "Home":
-                event.preventDefault();
                 resizeToPercent(0);
                 break;
             case "End":
-                event.preventDefault();
                 resizeToPercent(100);
                 break;
             default:
                 return;
         }
-
+        event.preventDefault();
         emit("splitterresized", { panel1size: slot1size, panel2size: slot2size });
     }
 

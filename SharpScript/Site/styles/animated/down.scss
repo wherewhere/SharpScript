@@ -1,0 +1,26 @@
+@use "sass:math";
+
+$canvas-size: 48;
+$frame-rate: 60;
+$press-offset: 7.5;
+$press-start: 0;
+$press-end: 9;
+$release-start: 10;
+$release-end: 29;
+
+$press-y: math.percentage(math.div($press-offset, $canvas-size));
+$press-duration: math.div($press-end - $press-start, $frame-rate) * 1s;
+$release-duration: math.div($release-end - $release-start, $frame-rate) * 1s;
+
+$press-ease: cubic-bezier(.167, .167, .65, 1);
+$release-ease: cubic-bezier(.531, 2.447, 0, .946);
+
+@mixin normal {
+    transform-box: view-box;
+    transition: transform $release-duration $release-ease;
+}
+
+@mixin pressed {
+    transform: translate(0, $press-y);
+    transition: transform $press-duration $press-ease;
+}
